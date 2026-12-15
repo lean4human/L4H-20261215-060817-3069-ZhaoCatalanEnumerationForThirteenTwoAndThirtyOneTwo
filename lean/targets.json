@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261215-060817-3069-ZhaoCatalanEnumerationForThirteenTwoAndThirtyOneTwo",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "d7a81402b1ee5a5cf09ab2299e09e451d778518e39263c4acc3adef4a32c7a33",
+      "source": {
+        "revision": "f568c25d996e1888df3958aed561d4a8689892c7",
+        "path": "README.md",
+        "sha256": "ab8da265a208d7c817518e74f14878d70afc7e13ad7a46d087e66032ffa83d73",
+        "authors": [
+          "William Zhao"
+        ],
+        "locator": "Section 5, page 21, Table 4, Catalan row, third pair on the second printed line, and the sentence immediately after the table.",
+        "prior_credit": "William Zhao proposed the enumeration in Table 4 and gave the relevant classical avoidance equivalences in Lemma 2.2. OEIS A000108 supplies the comparison sequence."
+      },
+      "reading": {
+        "en": {
+          "statement": "Let $\\sigma_1=\\underline{13}2$ and $\\sigma_2=\\underline{31}2$. Write $\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})$ for the sorting class of the right-greedy stack-sorting map that avoids both patterns. Zhao conjectures that for every positive integer $n$,\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr|\n= C_n = \\frac{1}{n+1}\\binom{2n}{n}.\n$$\nTable 4 identifies $C_n$ with the Catalan numbers (OEIS A000108). The conjecture starts at $n=1$. For $n=1,2,3,4$, the values are $1,2,5,14$.",
+          "title": "Catalan enumeration for Zhao’s stack avoiding 13-2 and 31-2",
+          "value": "The target records the proposed Catalan count for a right-greedy stack under two adjacency constraints."
+        },
+        "zh": {
+          "statement": "令 $\\sigma_1=\\underline{13}2$、$\\sigma_2=\\underline{31}2$。记 $\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})$ 为同时规避这两个模式的右贪心栈排序映射的排序类。Zhao 猜想，对每个正整数 $n$，\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr|\n= C_n = \\frac{1}{n+1}\\binom{2n}{n}.\n$$\n表 4 将 $C_n$ 与 OEIS A000108 的卡特兰数对应起来。猜想从 $n=1$ 开始，$n=1,2,3,4$ 时的值依次为 $1,2,5,14$。",
+          "title": "Zhao 的 13-2 与 31-2 规避栈的卡特兰枚举猜想",
+          "value": "这一目标将右贪心栈在两个邻接约束下的卡特兰计数猜想写成可核验的命题。"
+        }
+      }
+    }
+  }
 }
