@@ -15,14 +15,14 @@
       "state": "preparing",
       "target_digest": "d7a81402b1ee5a5cf09ab2299e09e451d778518e39263c4acc3adef4a32c7a33",
       "source": {
-        "revision": "f568c25d996e1888df3958aed561d4a8689892c7",
+        "revision": "d4e1c95e09d822a1bbdfa289b5de9d0081430f65",
         "path": "README.md",
-        "sha256": "ab8da265a208d7c817518e74f14878d70afc7e13ad7a46d087e66032ffa83d73",
+        "sha256": "322839942926b2affc21092634a5cbebe6b0ce32ee5ff984ed88d3f89eb8aa86",
         "authors": [
           "William Zhao"
         ],
-        "locator": "Section 5, page 21, Table 4, Catalan row, third pair on the second printed line, and the sentence immediately after the table.",
-        "prior_credit": "William Zhao proposed the enumeration in Table 4 and gave the relevant classical avoidance equivalences in Lemma 2.2. OEIS A000108 supplies the comparison sequence."
+        "locator": "Section 5, printed and PDF page 21, Table 4, A000108 row, third pair on the second printed line, and the conjecture sentence immediately below.",
+        "prior_credit": "William Zhao posed the vincular enumeration. Zhao, Lemma 2.2, identifies the two stack restrictions with classical 132 and 312 avoidance. Baril, Cerbai, Khalil and Vajnovszki, Theorem 2, and Berlow, Corollary 1.7, give the Catalan enumeration for the resulting classical stack for every positive length."
       },
       "reading": {
         "en": {
