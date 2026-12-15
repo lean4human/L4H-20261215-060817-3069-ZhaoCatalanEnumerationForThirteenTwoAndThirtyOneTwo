@@ -1,0 +1,141 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\sigma_1=\\underline{13}2$ and $\\sigma_2=\\underline{31}2$. Write $\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})$ for the sorting class of the right-greedy stack-sorting map that avoids both patterns. Zhao conjectures that for every positive integer $n$,\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr|\n= C_n = \\frac{1}{n+1}\\binom{2n}{n}.\n$$",
+      "id": "positive-length",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : Nat, 0 < n →\n    ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun permutation =>\n      avoidsZhao231\n        (zhaoRightGreedy (List.ofFn fun i : Fin n => (permutation i).val + 1) []) = true).card =\n      Nat.choose (2 * n) n / (n + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "输入是 $\\{1,\\ldots,n\\}$ 的一个排列，按从左到右的顺序读取，栈按从顶到底读取。",
+      "id": "permutation-domain",
+      "lean_fragment": "    ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun permutation =>\n      avoidsZhao231\n        (zhaoRightGreedy (List.ofFn fun i : Fin n => (permutation i).val + 1) []) = true).card =",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Read the input left to right and the stack from top to bottom. An occurrence of either forbidden pattern is a triple of entries in the indicated relative order whose first two positions are adjacent.",
+      "id": "adjacent-pattern-occurrences",
+      "lean_fragment": "/-- The stack is read from top to bottom. The first two positions in either\nforbidden pattern must be consecutive. -/\nprivate def avoidsZhaoStackPatterns : List Nat → Bool\n  | [] => true\n  | a :: rest =>\n      let headAllowed :=\n        match rest with\n        | [] => true\n        | b :: later =>\n            !(later.any fun c => decide ((a < c ∧ c < b) ∨ (b < c ∧ c < a)))\n      headAllowed && avoidsZhaoStackPatterns rest",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "若压入下一个输入元素后栈仍同时规避这两种模式，就立即压入。若不能压入，就将栈顶弹到输出，并用同一个输入元素重试。",
+      "id": "greedy-push-pop",
+      "lean_fragment": "/-- Pop until the next input can be pushed. Return the popped entries in output order\nand the updated stack. -/\nprivate def pushZhaoInput (next : Nat) : List Nat → List Nat × List Nat\n  | [] => ([], [next])\n  | top :: rest =>\n      if avoidsZhaoStackPatterns (next :: top :: rest) then\n        ([], next :: top :: rest)\n      else\n        let (popped, stack) := pushZhaoInput next rest\n        (top :: popped, stack)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "After consuming the input, pop the remaining stack to the output.",
+      "id": "output-order",
+      "lean_fragment": "private def zhaoRightGreedy : List Nat → List Nat → List Nat\n  | [], stack => stack\n  | next :: input, stack =>\n      let (popped, updatedStack) := pushZhaoInput next stack\n      popped ++ zhaoRightGreedy input updatedStack",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "排序类由输出规避经典模式 $231$ 的输入组成，即输出中不存在满足 $\\pi_k<\\pi_i<\\pi_j$ 的位置 $i<j<k$。",
+      "id": "classical-231",
+      "lean_fragment": "private def hasZhao231After (a : Nat) : List Nat → Bool\n  | [] => false\n  | b :: rest =>\n      (decide (a < b) && rest.any (fun c => decide (c < a))) || hasZhao231After a rest\n\nprivate def avoidsZhao231 : List Nat → Bool\n  | [] => true\n  | a :: rest => !(hasZhao231After a rest) && avoidsZhao231 rest",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The sorting class consists of inputs whose output avoids classical $231$, meaning that there are no output positions $i<j<k$ with $\\pi_k<\\pi_i<\\pi_j$.",
+      "id": "sorting-class",
+      "lean_fragment": "    ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun permutation =>\n      avoidsZhao231\n        (zhaoRightGreedy (List.ofFn fun i : Fin n => (permutation i).val + 1) []) = true).card =",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "令 $\\sigma_1=\\underline{13}2$、$\\sigma_2=\\underline{31}2$。记 $\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})$ 为同时规避这两个模式的右贪心栈排序映射的排序类。Zhao 猜想，对每个正整数 $n$，\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr|\n= C_n = \\frac{1}{n+1}\\binom{2n}{n}.\n$$",
+      "id": "catalan-equality",
+      "lean_fragment": "/-- Zhao's Table 4 Catalan conjecture for the pair 13-2 and 31-2. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : Nat, 0 < n →\n    ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun permutation =>\n      avoidsZhao231\n        (zhaoRightGreedy (List.ofFn fun i : Fin n => (permutation i).val + 1) []) = true).card =\n      Nat.choose (2 * n) n / (n + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "表 4 将 $C_n$ 与 OEIS A000108 的卡特兰数对应起来。猜想从 $n=1$ 开始，$n=1,2,3,4$ 时的值依次为 $1,2,5,14$。",
+      "id": "initial-values",
+      "lean_fragment": "  ∀ n : Nat, 0 < n →\n    ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun permutation =>\n      avoidsZhao231\n        (zhaoRightGreedy (List.ofFn fun i : Fin n => (permutation i).val + 1) []) = true).card =\n      Nat.choose (2 * n) n / (n + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Location: Section 5, printed and PDF page 21, Table 4, A000108 row, third pair on the second printed line, and the conjecture sentence immediately below.\n\nWilliam Zhao posed the vincular enumeration. Zhao, Lemma 2.2, identifies the two stack restrictions with classical 132 and 312 avoidance. Baril, Cerbai, Khalil and Vajnovszki, Theorem 2, and Berlow, Corollary 1.7, give the Catalan enumeration for the resulting classical stack for every positive length.",
+      "id": "zhao-source",
+      "lean_fragment": "/-- Zhao's Table 4 Catalan conjecture for the pair 13-2 and 31-2. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : Nat, 0 < n →\n    ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun permutation =>\n      avoidsZhao231\n        (zhaoRightGreedy (List.ofFn fun i : Fin n => (permutation i).val + 1) []) = true).card =\n      Nat.choose (2 * n) n / (n + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Zhao, Lemma 2.2, identifies the two stack restrictions with classical 132 and 312 avoidance.",
+      "id": "classical-reduction",
+      "lean_fragment": "private def avoidsZhaoStackPatterns : List Nat → Bool\n  | [] => true\n  | a :: rest =>\n      let headAllowed :=\n        match rest with\n        | [] => true\n        | b :: later =>\n            !(later.any fun c => decide ((a < c ∧ c < b) ∨ (b < c ∧ c < a)))\n      headAllowed && avoidsZhaoStackPatterns rest\n\n/-- Pop until the next input can be pushed. Return the popped entries in output order\nand the updated stack. -/\nprivate def pushZhaoInput (next : Nat) : List Nat → List Nat × List Nat\n  | [] => ([], [next])\n  | top :: rest =>\n      if avoidsZhaoStackPatterns (next :: top :: rest) then\n        ([], next :: top :: rest)\n      else\n        let (popped, stack) := pushZhaoInput next rest\n        (top :: popped, stack)\n\nprivate def zhaoRightGreedy : List Nat → List Nat → List Nat\n  | [], stack => stack\n  | next :: input, stack =>\n      let (popped, updatedStack) := pushZhaoInput next stack\n      popped ++ zhaoRightGreedy input updatedStack",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Baril, Cerbai, Khalil and Vajnovszki, Theorem 2, and Berlow, Corollary 1.7, give the Catalan enumeration for the resulting classical stack for every positive length.",
+      "id": "prior-solutions",
+      "lean_fragment": "private def zhaoRightGreedy : List Nat → List Nat → List Nat\n  | [], stack => stack\n  | next :: input, stack =>\n      let (popped, updatedStack) := pushZhaoInput next stack\n      popped ++ zhaoRightGreedy input updatedStack\n\nprivate def hasZhao231After (a : Nat) : List Nat → Bool\n  | [] => false\n  | b :: rest =>\n      (decide (a < b) && rest.any (fun c => decide (c < a))) || hasZhao231After a rest\n\nprivate def avoidsZhao231 : List Nat → Bool\n  | [] => true\n  | a :: rest => !(hasZhao231After a rest) && avoidsZhao231 rest\n\n/-- Zhao's Table 4 Catalan conjecture for the pair 13-2 and 31-2. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : Nat, 0 < n →\n    ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun permutation =>\n      avoidsZhao231\n        (zhaoRightGreedy (List.ofFn fun i : Fin n => (permutation i).val + 1) []) = true).card =\n      Nat.choose (2 * n) n / (n + 1)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d4e1c95e09d822a1bbdfa289b5de9d0081430f65",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition states the exact number of sortable inputs for every positive length. It represents the greedy first stack and applies classical 231 avoidance to its output, which is the condition for the second stack to produce the identity.",
+      "credit": "William Zhao posed the vincular enumeration and proved the avoidance equivalences used in the reduction. The complete count follows from either the classical-stack result of Jean-Luc Baril, Giulio Cerbai, Carine Khalil and Vincent Vajnovszki or Katalin Berlow’s bijection and its counting corollary.",
+      "motivation": "Zhao’s Table 4 proposes enumerations for sorting classes of stacks that avoid two vincular patterns. This entry records the conjectured Catalan count for 13-2 and 31-2.",
+      "statement": "Let $\\sigma_1=\\underline{13}2$ and $\\sigma_2=\\underline{31}2$. Write $\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})$ for the sorting class of the right-greedy stack-sorting map that avoids both patterns. Zhao conjectures that for every positive integer $n$,\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr|\n= C_n = \\frac{1}{n+1}\\binom{2n}{n}.\n$$\nTable 4 identifies $C_n$ with the Catalan numbers (OEIS A000108). The conjecture starts at $n=1$. For $n=1,2,3,4$, the values are $1,2,5,14$.",
+      "title": "Catalan enumeration for Zhao’s stack avoiding 13-2 and 31-2"
+    },
+    "zh": {
+      "contribution": "冻结命题给出每个正长度的可排序输入数。它形式化右贪心首栈，并用输出规避经典模式 231 刻画第二栈能否排成恒等排列。",
+      "credit": "William Zhao 提出邻接模式计数，并证明归约所用的规避等价。Jean-Luc Baril、Giulio Cerbai、Carine Khalil、Vincent Vajnovszki 的经典栈定理，以及 Katalin Berlow 的首栈双射及其计数推论，各自经该归约给出完整计数。",
+      "motivation": "Zhao 在表 4 中对同时规避两个邻接模式的栈提出了若干枚举猜想。本题选取 13-2 与 31-2 这一组，询问可排序输入是否由卡特兰数计数。",
+      "statement": "令 $\\sigma_1=\\underline{13}2$、$\\sigma_2=\\underline{31}2$。记 $\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})$ 为同时规避这两个模式的右贪心栈排序映射的排序类。Zhao 猜想，对每个正整数 $n$，\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr|\n= C_n = \\frac{1}{n+1}\\binom{2n}{n}.\n$$\n表 4 将 $C_n$ 与 OEIS A000108 的卡特兰数对应起来。猜想从 $n=1$ 开始，$n=1,2,3,4$ 时的值依次为 $1,2,5,14$。",
+      "title": "Zhao 的 13-2 与 31-2 规避栈的卡特兰枚举猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261215-060817-3069-ZhaoCatalanEnumerationForThirteenTwoAndThirtyOneTwo",
+  "review_scope": {
+    "boundary_cases": "原问从 n=1 起，栈不足三项时自动规避两种模式和 231。空输入按顶到底排出当前栈，空栈必可压入下一元素。",
+    "correspondence": {
+      "conclusion": "可排序输入的基数等于 Cₙ=binom(2n,n)/(n+1)，覆盖所有 n≥1。",
+      "correspondence": "一基编码给出输入域双射，列表递归逐步对应两项邻接检查与贪心操作。经典 231 判定精确对应第二栈达到恒等排列，有限集筛选给出输入原像的基数，整数商精确表示 Cₙ。",
+      "definitions": "输入为 Sₙ，首栈从顶到底读，两个禁形都要求前两位相邻。每次优先压入，失败时先弹顶并重试，输入耗尽后清栈。经典第二栈的恒等纤维为 Avₙ(231)。",
+      "hypotheses": "n 是正整数。Fin n 上的置换给出互异且恰覆盖 1,…,n 的值。栈候选列表及输出中的比较都使用严格次序。",
+      "reviewer": "site-review-qvGCda4flw1TYuu8HvwrNsXLfUc--Ad0fhgTU39soLM",
+      "scope": "原文表项、冻结中英文、Lean 及当前管理详情均绑定同一双模式全长猜想。两份经典书面答案经逐候选栈等价迁移到该范围。",
+      "source_statement": "Zhao v1 §5 第 21 页表 4，A000108 行第二印刷行第三组及表后猜想句。该组为 (13-2,31-2)，表中目标值为 Cₙ。"
+    },
+    "dependencies": "Zhao v1 §2.1、引理 2.2、引理 3.1 和 §5 表 4。Baril 等 v2 §2 命题 1、§4 引理 2 和定理 2，以及 Berlow v2 定理 1.5、推论 1.7。Lean 目标使用 Mathlib 中的有限置换、列表、有限集、二项式系数与自然数除法。",
+    "domains": "每个正 n 的 Sₙ，Lean 表示为 Equiv.Perm (Fin n)。首栈状态与输出表示为自然数列表，按处理过程保持互异元素及排列的值域。",
+    "nonvacuity": "每个正 n 都含恒等输入，首栈可全压入并输出递减序列，因而至少有一个符合筛选。n=3 已同时出现通过与不通过的输入。",
+    "preparer": "site-publication-d4e1c95e09d822a1bbdfa289b5de9d0081430f65",
+    "reviewer": "site-review-qvGCda4flw1TYuu8HvwrNsXLfUc--Ad0fhgTU39soLM",
+    "source_sha256": "322839942926b2affc21092634a5cbebe6b0ce32ee5ff984ed88d3f89eb8aa86",
+    "target_digest": "d7a81402b1ee5a5cf09ab2299e09e451d778518e39263c4acc3adef4a32c7a33"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "William Zhao"
+    ],
+    "locator": "Section 5, printed and PDF page 21, Table 4, A000108 row, third pair on the second printed line, and the conjecture sentence immediately below.",
+    "path": "README.md",
+    "prior_credit": "William Zhao posed the vincular enumeration. Zhao, Lemma 2.2, identifies the two stack restrictions with classical 132 and 312 avoidance. Baril, Cerbai, Khalil and Vajnovszki, Theorem 2, and Berlow, Corollary 1.7, give the Catalan enumeration for the resulting classical stack for every positive length.",
+    "revision": "d4e1c95e09d822a1bbdfa289b5de9d0081430f65",
+    "sha256": "322839942926b2affc21092634a5cbebe6b0ce32ee5ff984ed88d3f89eb8aa86"
+  },
+  "source_digest": "322839942926b2affc21092634a5cbebe6b0ce32ee5ff984ed88d3f89eb8aa86",
+  "sources": {
+    "README.md": {
+      "sha256": "322839942926b2affc21092634a5cbebe6b0ce32ee5ff984ed88d3f89eb8aa86"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- The stack is read from top to bottom. The first two positions in either\nforbidden pattern must be consecutive. -/\nprivate def avoidsZhaoStackPatterns : List Nat → Bool\n  | [] => true\n  | a :: rest =>\n      let headAllowed :=\n        match rest with\n        | [] => true\n        | b :: later =>\n            !(later.any fun c => decide ((a < c ∧ c < b) ∨ (b < c ∧ c < a)))\n      headAllowed && avoidsZhaoStackPatterns rest\n\n/-- Pop until the next input can be pushed. Return the popped entries in output order\nand the updated stack. -/\nprivate def pushZhaoInput (next : Nat) : List Nat → List Nat × List Nat\n  | [] => ([], [next])\n  | top :: rest =>\n      if avoidsZhaoStackPatterns (next :: top :: rest) then\n        ([], next :: top :: rest)\n      else\n        let (popped, stack) := pushZhaoInput next rest\n        (top :: popped, stack)\n\nprivate def zhaoRightGreedy : List Nat → List Nat → List Nat\n  | [], stack => stack\n  | next :: input, stack =>\n      let (popped, updatedStack) := pushZhaoInput next stack\n      popped ++ zhaoRightGreedy input updatedStack\n\nprivate def hasZhao231After (a : Nat) : List Nat → Bool\n  | [] => false\n  | b :: rest =>\n      (decide (a < b) && rest.any (fun c => decide (c < a))) || hasZhao231After a rest\n\nprivate def avoidsZhao231 : List Nat → Bool\n  | [] => true\n  | a :: rest => !(hasZhao231After a rest) && avoidsZhao231 rest\n\n/-- Zhao's Table 4 Catalan conjecture for the pair 13-2 and 31-2. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : Nat, 0 < n →\n    ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun permutation =>\n      avoidsZhao231\n        (zhaoRightGreedy (List.ofFn fun i : Fin n => (permutation i).val + 1) []) = true).card =\n      Nat.choose (2 * n) n / (n + 1)\n",
+    "state": "preparing",
+    "target_digest": "d7a81402b1ee5a5cf09ab2299e09e451d778518e39263c4acc3adef4a32c7a33"
+  },
+  "target_id": "proposition"
+}
